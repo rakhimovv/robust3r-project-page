@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="720" viewBox="0 0 1600 720">
+  <rect width="1600" height="720" fill="#fff"/>
+  <style>
+    .b{fill:#f7f7f7;stroke:#9a9a9a;stroke-width:3}
+    .a{fill:#eef5ff;stroke:#3273dc;stroke-width:4}
+    .t{font-family:Arial,sans-serif;fill:#222;font-size:28;font-weight:600}
+    .s{font-family:Arial,sans-serif;fill:#666;font-size:22}
+    .e{stroke:#666;stroke-width:4;fill:none;marker-end:url(#m)}
+  </style>
+  <defs><marker id="m" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0,0 L11,5.5 L0,11 z" fill="#666"/></marker></defs>
+  <text x="800" y="64" text-anchor="middle" class="t">Replace with the final method overview</text>
+  <rect class="b" x="80" y="165" width="260" height="105" rx="9"/>
+  <text class="t" x="210" y="226" text-anchor="middle">RGB Encoder</text>
+  <rect class="b" x="80" y="395" width="260" height="105" rx="9"/>
+  <text class="t" x="210" y="456" text-anchor="middle">Depth Encoder</text>
+  <rect class="a" x="500" y="250" width="340" height="160" rx="9"/>
+  <text class="t" x="670" y="316" text-anchor="middle">Recurrent Decoder</text>
+  <text class="s" x="670" y="359" text-anchor="middle">Persistent scene state</text>
+  <rect class="b" x="1000" y="140" width="300" height="95" rx="9"/>
+  <text class="t" x="1150" y="196" text-anchor="middle">Depth Prior</text>
+  <rect class="b" x="1000" y="300" width="300" height="95" rx="9"/>
+  <text class="t" x="1150" y="356" text-anchor="middle">Pose + Intrinsics</text>
+  <rect class="a" x="955" y="490" width="390" height="105" rx="9"/>
+  <text class="t" x="1150" y="552" text-anchor="middle">Evidence-to-Prior Feedback</text>
+  <path class="e" d="M340 218 C430 218 430 292 500 312"/>
+  <path class="e" d="M340 448 C430 448 430 382 500 360"/>
+  <path class="e" d="M840 320 C925 320 925 187 1000 187"/>
+  <path class="e" d="M840 345 C925 345 925 347 1000 347"/>
+  <path class="e" d="M1150 235 L1150 490"/>
+  <path class="e" d="M1150 395 L1150 490"/>
+  <path class="e" d="M955 542 C860 542 850 420 810 392"/>
+</svg>

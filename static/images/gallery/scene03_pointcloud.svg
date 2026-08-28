@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="800" viewBox="0 0 1060 800">
+  <rect width="1060" height="800" fill="#151515"/>
+  <rect x="18" y="18" width="1024" height="764" fill="none" stroke="#4f4f4f" stroke-width="2"/>
+  <text x="530.0" y="386.0" text-anchor="middle" fill="#f4f4f4"
+        font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="600">Scene 03 point cloud</text>
+  <text x="530.0" y="432.0" text-anchor="middle" fill="#aaaaaa"
+        font-family="Arial, Helvetica, sans-serif" font-size="18">Replace with the final Robust3R reconstruction</text>
+</svg>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Robust3R: Feed-Forward 3D Reconstruction from Unreliable Multimodal Data">
+  <meta property="og:title" content="Robust3R">
+  <meta property="og:description" content="Feed-Forward 3D Reconstruction from Unreliable Multimodal Data">
+  <meta property="og:image" content="static/images/social_preview.svg">
+  <meta name="theme-color" content="#ffffff">
+  <title>Robust3R</title>
+  <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="static/css/index.css">
+</head>
+<body>
+
+<!--
+  Robust3R project page.
+  This version intentionally follows the common Nerfies-style academic layout:
+  centered title/authors/venue/buttons, abstract-first narrative, large result panels,
+  tabs for qualitative tasks, and a compact BibTeX footer.
+-->
+
+<section class="hero paper-hero" id="top">
+  <div class="hero-body">
+    <div class="container paper-header">
+      <div class="title-lockup">
+        <img class="project-icon" src="static/images/robust3r_icon.svg" alt="">
+        <h1 class="publication-title">
+          <span class="robust-word">Robust3R</span>:
+          Feed-Forward 3D Reconstruction from Unreliable Multimodal Data
+        </h1>
+      </div>
+
+      <div class="publication-authors">
+        <span class="author-block"><a href="https://scholar.google.com/citations?view_op=search_authors&amp;mauthors=Ramil+Khafizov">Ramil Khafizov</a></span>
+        <span class="author-separator">·</span>
+        <span class="author-block"><a href="https://scholar.google.com/citations?view_op=search_authors&amp;mauthors=Artem+Komarichev">Artem Komarichev</a></span>
+        <span class="author-separator">·</span>
+        <span class="author-block"><a href="https://rakhimovv.github.io/">Ruslan Rakhimov</a></span>
+        <span class="author-separator">·</span>
+        <span class="author-block"><a href="https://openreview.net/profile?id=~Matvey_Zaitsev1">Matvey Zaitsev</a></span>
+        <span class="author-separator">·</span>
+        <span class="author-block"><a href="https://peterwonka.net/">Peter Wonka</a></span>
+        <span class="author-separator">·</span>
+        <span class="author-block"><a href="https://scholar.google.com/citations?user=pCRdcOwAAAAJ">Evgeny Burnaev</a></span>
+      </div>
+      <div class="publication-venue">AAAI 2027 Submission</div>
+
+      <div class="publication-links">
+        <a class="paper-button" href="https://arxiv.org/abs/2508.11379">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6zM14 3.5V7h3.5M8 11h8M8 15h8M8 19h5"/></svg>
+          <span>Paper</span>
+        </a>
+        <span class="paper-button disabled" aria-disabled="true" aria-label="Code coming soon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9-3 3 3 3M16 9l3 3-3 3M14 5l-4 14"/></svg>
+          <span>Code (coming soon)</span>
+        </span>
+      </div>
+
+      <p class="tldr">
+        <strong>TL;DR:</strong>
+        Robust3R reconstructs multimodal sequences despite missing RGB and unreliable depth,
+        pose, and camera calibration.
+      </p>
+
+    </div>
+  </div>
+</section>
+
+<nav class="section-nav" aria-label="Page sections">
+  <div class="section-nav-inner">
+    <a href="#overview">Overview</a>
+    <a href="#results">Robustness</a>
+    <a href="#prior-fusion">Geometry Priors</a>
+    <a href="#method">Method</a>
+    <a href="#quantitative">Quantitative</a>
+    <a href="#gallery">Examples</a>
+    <a href="https://arxiv.org/abs/2508.11379">Paper</a>
+  </div>
+</nav>
+
+<section class="section abstract-section" id="overview">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Abstract</h2>
+    <div class="content has-text-justified">
+      <p>
+        Feed-forward 3D reconstruction methods increasingly accept depth and camera information,
+        but are commonly evaluated with complete and accurate inputs. Real sensor streams instead
+        contain corrupted, imprecise, incorrect priors or even missing RGB frames. We introduce
+        Robust3R, a recurrent feed-forward model for reconstruction from such imperfect multimodal
+        sequences. Robust3R assigns depth two complementary roles: when RGB is unavailable, a
+        dedicated depth encoder produces the primary observation tokens; when RGB is present,
+        depth acts as auxiliary geometric guidance together with optional poses and intrinsics.
+        A layer-interleaved feedback mechanism conditions geometric-prior features on the evolving
+        observation and recurrent scene state before injecting them into the decoder.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section results-section" id="results">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">Qualitative Results</h2>
+    <p class="section-intro has-text-centered">
+      Select a failure mode, scene, and corruption level. Use Play all to start each
+      comparison together.
+    </p>
+
+    <div class="tabs task-tabs is-centered" role="tablist" aria-label="Qualitative result category">
+      <button class="tab-button is-active" id="tab-dropout" type="button" data-task="dropout" role="tab"
+              aria-selected="true" aria-controls="panel-dropout" tabindex="0">
+        Missing RGB
+      </button>
+      <button class="tab-button" id="tab-depth" type="button" data-task="depth" role="tab"
+              aria-selected="false" aria-controls="panel-depth" tabindex="-1">
+        Corrupted Depth
+      </button>
+      <button class="tab-button" id="tab-camera" type="button" data-task="camera" role="tab"
+              aria-selected="false" aria-controls="panel-camera" tabindex="-1">
+        Corrupted Camera
+      </button>
+    </div>
+
+    <!-- Missing RGB -->
+    <article class="task-panel is-active" id="panel-dropout" data-task-panel="dropout" role="tabpanel"
+             aria-labelledby="tab-dropout" tabindex="0">
+      <h3 class="title is-4 has-text-centered">Reconstruction with Intermittent RGB</h3>
+      <p class="result-description has-text-centered">
+        Compare clean RGB-only inputs against depth-aided reconstructions with either a
+        middle-skip outage or an alternating two-on/two-off RGB schedule.
+      </p>
+
+      <div class="control-row">
+        <div class="control-group">
+          <span class="control-label">Pattern</span>
+          <button class="choice-button" type="button" data-dropout-pattern="rgb_only">
+            RGB only
+          </button>
+          <button class="choice-button is-active" type="button" data-dropout-pattern="midskip">
+            Middle skip
+          </button>
+          <button class="choice-button" type="button" data-dropout-pattern="rgb2_no_rgb_depth_poseintr2">
+            2 RGB / 2 depth-only
+          </button>
+        </div>
+        <div class="control-group">
+          <span class="control-label">Scene</span>
+          <button class="choice-button is-active" type="button" data-dropout-scene="scene01">Scene 1</button>
+          <button class="choice-button" type="button" data-dropout-scene="scene02">Scene 2</button>
+        </div>
+        <button class="sync-button" type="button" data-sync-group="dropout">Play all</button>
+      </div>
+
+      <div class="comparison-grid" data-video-group="dropout">
+        <figure class="comparison-item">
+          <div class="video-shell">
+            <video muted loop playsinline controls preload="metadata"
+                   data-method="mapanything"></video>
+          </div>
+          <figcaption>MapAnything</figcaption>
+        </figure>
+        <figure class="comparison-item">
+          <div class="video-shell">
+            <video muted loop playsinline controls preload="metadata"
+                   data-method="pow3r"></video>
+          </div>
+          <figcaption>Pow3R</figcaption>
+        </figure>
+        <figure class="comparison-item emphasized">
+          <div class="video-shell">
+            <video muted loop playsinline controls preload="metadata"
+                   data-method="robust3r"></video>
+          </div>
+          <figcaption>Robust3R</figcaption>
+        </figure>
+      </div>
+
+      <div class="modality-strip" aria-label="Input modality timeline">
+        <span class="modality-label">RGB</span>
+        <div class="timeline middle50" data-timeline="dropout"></div>
+        <span class="modality-label">Depth</span>
+        <div class="timeline depth-full" data-depth-timeline="dropout"></div>
+      </div>
+    </article>
+
+    <!-- Corrupted depth -->
+    <article class="task-panel" id="panel-depth" data-task-panel="depth" role="tabpanel"
+             aria-labelledby="tab-depth" tabindex="0" hidden>
+      <h3 class="title is-4 has-text-centered">Robustness to Corrupted Depth Priors</h3>
+      <p class="result-description has-text-centered">
+        Depth scale, noise, sparsity, and outlier corruption increase from medium to strong.
+      </p>
+
+      <div class="control-row">
+        <div class="control-group">
+          <span class="control-label">Severity</span>
+          <button class="choice-button is-active" type="button" data-depth-severity="rgb_only">No depth prior</button>
+          <button class="choice-button" type="button" data-depth-severity="medium">Medium</button>
+          <button class="choice-button" type="button" data-depth-severity="strong">Strong</button>
+        </div>
+        <div class="control-group">
+          <span class="control-label">Scene</span>
+          <button class="choice-button is-active" type="button" data-depth-scene="scene01">Scene 1</button>
+          <button class="choice-button" type="button" data-depth-scene="scene02">Scene 2</button>
+        </div>
+        <button class="sync-button" type="button" data-sync-group="depth">Play all</button>
+      </div>
+
+      <div class="comparison-grid" data-video-group="depth">
+        <figure class="comparison-item"><div class="video-shell"><video muted loop playsinline controls preload="metadata" data-method="mapanything"></video></div><figcaption>MapAnything</figcaption></figure>
+        <figure class="comparison-item"><div class="video-shell"><video muted loop playsinline controls preload="metadata" data-method="pow3r"></video></div><figcaption>Pow3R</figcaption></figure>
+        <figure class="comparison-item emphasized"><div class="video-shell"><video muted loop playsinline controls preload="metadata" data-method="robust3r"></video></div><figcaption>Robust3R</figcaption></figure>
+      </div>
+    </article>
+
+    <!-- Corrupted camera -->
+    <article class="task-panel" id="panel-camera" data-task-panel="camera" role="tabpanel"
+             aria-labelledby="tab-camera" tabindex="0" hidden>
+      <h3 class="title is-4 has-text-centered">Robustness to Corrupted Camera Priors</h3>
+      <p class="result-description has-text-centered">
+        Camera priors include poses and intrinsics, with increasing rotation, translation,
+        focal-length, and principal-point perturbations.
+      </p>
+
+      <div class="control-row">
+        <div class="control-group">
+          <span class="control-label">Severity</span>
+          <button class="choice-button is-active" type="button" data-camera-severity="rgb_only">No camera prior</button>
+          <button class="choice-button" type="button" data-camera-severity="medium">Medium</button>
+          <button class="choice-button" type="button" data-camera-severity="strong">Strong</button>
+        </div>
+        <div class="control-group">
+          <span class="control-label">Scene</span>
+          <button class="choice-button is-active" type="button" data-camera-scene="scene01">Scene 1</button>
+          <button class="choice-button" type="button" data-camera-scene="scene02">Scene 2</button>
+        </div>
+        <button class="sync-button" type="button" data-sync-group="camera">Play all</button>
+      </div>
+
+      <div class="comparison-grid" data-video-group="camera">
+        <figure class="comparison-item"><div class="video-shell"><video muted loop playsinline controls preload="metadata" data-method="mapanything"></video></div><figcaption>MapAnything</figcaption></figure>
+        <figure class="comparison-item"><div class="video-shell"><video muted loop playsinline controls preload="metadata" data-method="pow3r"></video></div><figcaption>Pow3R</figcaption></figure>
+        <figure class="comparison-item emphasized"><div class="video-shell"><video muted loop playsinline controls preload="metadata" data-method="robust3r"></video></div><figcaption>Robust3R</figcaption></figure>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section fusion-gallery-section" id="prior-fusion">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">Geometry Priors Improve Reconstruction</h2>
+    <p class="section-intro has-text-centered">
+      Each pair uses the same sequence and model. Adding depth and camera priors recovers a
+      more complete, geometrically consistent reconstruction.
+    </p>
+
+    <div class="fusion-gallery-toolbar">
+      <div class="control-group fusion-scene-control">
+        <span class="control-label">Scene</span>
+        <button class="choice-button is-active" type="button" data-fusion-scene="sample8">Scene 1</button>
+        <button class="choice-button" type="button" data-fusion-scene="sample9">Scene 2</button>
+        <button class="choice-button" type="button" data-fusion-scene="sample32">Scene 3</button>
+      </div>
+      <div class="fusion-actions">
+        <span class="fusion-legend"><span class="fusion-legend-dot" aria-hidden="true"></span>RGB + Depth + Camera</span>
+        <button class="sync-button" type="button" data-sync-group="prior-fusion">Play pair</button>
+      </div>
+    </div>
+
+    <div class="fusion-gallery" data-video-group="prior-fusion">
+      <figure class="fusion-card">
+        <div class="fusion-pair">
+          <div class="fusion-media">
+            <video muted loop playsinline controls preload="none" data-fusion-render="rgb"></video>
+            <span class="media-label">RGB only</span>
+          </div>
+          <div class="fusion-media fusion-media--enhanced">
+            <video muted loop playsinline controls preload="none" data-fusion-render="fusion"></video>
+            <span class="media-label">RGB + Depth + Camera</span>
+          </div>
+        </div>
+        <figcaption data-fusion-caption>Scene 1</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section method-section" id="method">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Method Overview</h2>
+    <figure class="paper-figure method-figure">
+      <img src="static/images/architecture.svg" alt="Robust3R architecture overview">
+    </figure>
+    <div class="content has-text-justified">
+      <p>
+        At each step, RGB supplies the observation tokens when available. During RGB dropout,
+        a dedicated depth encoder becomes the observation path. Optional depth, intrinsic, and
+        pose priors are encoded separately. After recurrent state interaction, the current
+        observation features provide feedback to the prior streams before zero-initialized
+        residual injection into the decoder.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section reconstruction-gallery-section" id="gallery">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">More Reconstructions</h2>
+    <p class="section-intro has-text-centered">
+      Representative input frames paired with Robust3R reconstruction videos.
+    </p>
+
+    <div class="reconstruction-gallery-toolbar">
+      <div class="control-group">
+        <span class="control-label">Scene</span>
+        <button class="choice-button is-active" type="button" data-reconstruction-scene="scene1">Scene 1</button>
+        <button class="choice-button" type="button" data-reconstruction-scene="scene2">Scene 2</button>
+        <button class="choice-button" type="button" data-reconstruction-scene="scene3">Scene 3</button>
+        <button class="choice-button" type="button" data-reconstruction-scene="scene4">Scene 4</button>
+      </div>
+    </div>
+
+    <div class="reconstruction-gallery">
+      <figure class="reconstruction-card">
+        <div class="reconstruction-pair">
+          <div class="reconstruction-media input-media">
+            <img src="robust3r_videos/dl3dv_sample2_0.jpg"
+               alt="Representative DL3DV input image for Scene 1" loading="lazy"
+               data-reconstruction-image>
+            <span class="media-label">Input image</span>
+          </div>
+          <div class="reconstruction-media video-media">
+            <video autoplay muted loop playsinline controls preload="none" data-reconstruction-video></video>
+            <span class="media-label">Reconstruction video</span>
+          </div>
+        </div>
+        <figcaption data-reconstruction-caption>DL3DV · Scene 1</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section quantitative-section" id="quantitative">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">Quantitative Results</h2>
+
+    <!-- <figure class="paper-figure">
+      <img src="static/images/charts/corruption_robustness.svg" alt="Corruption robustness chart">
+      <figcaption>
+        Relative Chamfer degradation under increasingly corrupted depth and camera priors.
+      </figcaption>
+    </figure> -->
+
+    <div class="quant-table-block">
+      <h3 class="title is-4 has-text-centered">Joint Depth + Camera-Prior Robustness</h3>
+      <p class="table-intro has-text-centered">
+        NeuralRGBD, 25-view sequences. MapAnything, Pow3R, and Robust3R receive
+        RGB+Depth+Camera; CUT3R is included as an RGB-only reference because it does not
+        accept geometric priors. Values report Chamfer distance; lower is better.
+      </p>
+      <div class="table-scroll" role="region" aria-label="Corrupted-prior robustness results" tabindex="0">
+        <table class="results-table">
+          <caption>Joint depth and camera-prior corruption. Lower Chamfer is better.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">Clean</th>
+              <th scope="col">Mild</th>
+              <th scope="col">Medium</th>
+              <th scope="col">Strong</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="reference-row">
+              <th scope="row">CUT3R <span class="reference-tag">RGB only</span></th>
+              <td>0.052</td>
+              <td><span class="not-applicable" aria-label="Not applicable">—</span></td>
+              <td><span class="not-applicable" aria-label="Not applicable">—</span></td>
+              <td><span class="not-applicable" aria-label="Not applicable">—</span></td>
+            </tr>
+            <tr>
+              <th scope="row">MapAnything</th>
+              <td>0.024</td>
+              <td>0.026 <span class="degradation warning">(+7%)</span></td>
+              <td>0.050 <span class="degradation severe">(+103%)</span></td>
+              <td>0.104 <span class="degradation severe">(+326%)</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Pow3R</th>
+              <td class="best-cell">0.017</td>
+              <td class="best-cell">0.017 <span class="degradation stable">(+0%)</span></td>
+              <td>0.026 <span class="degradation severe">(+50%)</span></td>
+              <td>0.155 <span class="degradation severe">(+815%)</span></td>
+            </tr>
+            <tr class="ours-row">
+              <th scope="row">Robust3R <span class="ours-tag">Ours</span></th>
+              <td>0.022</td>
+              <td>0.022 <span class="degradation stable">(+0%)</span></td>
+              <td class="best-cell">0.023 <span class="degradation stable">(+3%)</span></td>
+              <td class="best-cell">0.023 <span class="degradation warning">(+6%)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        Camera denotes pose and intrinsics. Dashes indicate that corruption is not
+        applicable to CUT3R, which uses RGB only. This focused view reports the joint
+        RGB+Depth+Camera configuration; the paper additionally evaluates individual priors.
+        <a class="protocol-link" href="https://arxiv.org/abs/2508.11379">See the paper for the full protocol.</a>
+      </p>
+    </div>
+
+    <!-- <figure class="paper-figure">
+      <img src="static/images/charts/rgb_dropout.svg" alt="RGB dropout comparison chart">
+      <figcaption>
+        Intermittent RGB dropout on ScanNet: all RGB+Depth input, alternating two
+        RGB+Depth and two depth-only frames, and RGB missing for the middle 50% of the sequence.
+      </figcaption>
+    </figure> -->
+
+    <div class="quant-table-block">
+      <h3 class="title is-4 has-text-centered">RGB-Dropout Results</h3>
+      <p class="table-intro has-text-centered">
+        ScanNet. Depth remains available for every frame; pose and intrinsic priors are unavailable.
+        The table reports Chamfer distance for the three input-availability patterns; lower is better.
+      </p>
+      <div class="table-scroll" role="region" aria-label="RGB-dropout results" tabindex="0">
+        <table class="results-table">
+          <caption>Intermittent RGB dropout. Lower Chamfer is better.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">All RGB + Depth</th>
+              <th scope="col">2-on / 2-off</th>
+              <th scope="col">Middle 50%</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">MapAnything</th>
+              <td class="best-cell">0.1177</td>
+              <td>0.4932 <span class="degradation severe">(+318.9%)</span></td>
+              <td>0.8378 <span class="degradation severe">(+611.7%)</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Pow3R</th>
+              <td>0.1240</td>
+              <td>1.4396 <span class="degradation severe">(+1061.2%)</span></td>
+              <td>3.6584 <span class="degradation severe">(+2851.0%)</span></td>
+            </tr>
+            <tr class="ours-row">
+              <th scope="row">Robust3R <span class="ours-tag">Ours</span></th>
+              <td>0.1302</td>
+              <td class="best-cell">0.2745 <span class="degradation severe">(+110.8%)</span></td>
+              <td class="best-cell">0.3670 <span class="degradation severe">(+181.9%)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        Two RGB+Depth frames alternate with two depth-only frames in the periodic condition.
+        RGB is unavailable for the middle 50% of the sequence in the burst condition.
+        <a class="protocol-link" href="https://arxiv.org/abs/2508.11379">See the paper for the full protocol.</a>
+      </p>
+    </div>
+
+    <figure class="paper-figure plot-figure">
+      <img src="static/images/PLOTS.jpg" alt="Sequence-length scalability plots">
+      <figcaption>
+        Chamfer distance for RGB+Depth and RGB+Camera, peak memory, and runtime as sequence
+        length increases. Robust3R maintains nearly constant memory while MapAnything exhausts
+        memory early and Pow3R's runtime grows steeply.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section bibtex-section" id="bibtex">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">BibTeX</h2>
+    <div class="bibtex-box">
+      <button class="copy-bibtex" type="button">Copy</button>
+      <pre><code id="bibtex-code">@article{khafizov2025robust3r,
+  title         = {Robust3R: Feed-Forward 3D Reconstruction from Unreliable Multimodal Data},
+  author        = {Khafizov, Ramil and Komarichev, Artem and Rakhimov, Ruslan and Zaitsev, Matvey and Wonka, Peter and Burnaev, Evgeny},
+  journal       = {arXiv preprint arXiv:2508.11379},
+  year          = {2025}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container is-max-desktop footer-content">
+    <p>
+      Robust3R project page. No analytics, remote fonts, CDN assets, or external JavaScript are loaded.
+    </p>
+    <p>
+      Layout adapted from the Nerfies-style academic project-page family under CC BY-SA conventions.
+    </p>
+  </div>
+</footer>
+
+<script src="static/js/index.js"></script>
+</body>
+</html>
