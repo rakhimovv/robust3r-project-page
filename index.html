@@ -64,6 +64,62 @@
         pose, and camera calibration.
       </p>
 
+      <figure class="method-teaser" aria-label="Animated Robust3R teaser">
+        <div class="method-teaser-stage">
+          <div class="teaser-heading">An <span>unreliable multimodal stream</span> in, a coherent 3D scene out</div>
+
+          <div class="teaser-inputs" aria-hidden="true">
+            <div class="teaser-input-card teaser-input-card--rgb" data-frame="1">
+              <img src="robust3r_videos/dl3dv_sample2_0.jpg" alt="">
+              <span>RGB</span>
+            </div>
+            <div class="teaser-input-card teaser-input-card--rgb-depth" data-frame="2">
+              <div class="teaser-input-pair">
+                <img src="robust3r_videos/dl3dv_sample2_1.png" alt="">
+                <img class="teaser-depth-map" src="static/images/teaser_depth_map_1.png" alt="">
+              </div>
+              <span>RGB + depth</span>
+            </div>
+            <div class="teaser-input-card teaser-input-card--depth" data-frame="3">
+              <img class="teaser-depth-map" src="static/images/teaser_depth_map_2.png" alt="">
+              <span>Depth</span>
+            </div>
+            <span class="teaser-stream-gap" aria-hidden="true">…</span>
+            <div class="teaser-input-card teaser-input-card--camera teaser-input-card--last" data-frame="N">
+              <div class="teaser-input-pair">
+                <img src="robust3r_videos/dl3dv_sample2_3.png" alt="">
+                <div class="teaser-camera-icon">
+                  <svg viewBox="0 0 88 70"><path d="M11 58 42 35l31 23M42 35V9M42 9l22 14M42 9 20 23M42 35l22-12M42 35 20 23M20 23l44 0M11 58l31 8 31-8"/><path class="teaser-noise" d="m13 14 5-5m51 5 5-5m-57 45 5-5m47 5 5-5"/></svg>
+                </div>
+              </div>
+              <span>RGB + noisy camera</span>
+            </div>
+          </div>
+
+          <svg class="teaser-flow" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <marker id="teaser-arrowhead" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto">
+                <path d="M0 0 8 4 0 8z" fill="#5d7796" stroke="none"/>
+              </marker>
+            </defs>
+            <path d="M538 178 C558 178 575 178 593 178" marker-end="url(#teaser-arrowhead)"/>
+            <path d="M747 178 C755 178 762 178 769 178" marker-end="url(#teaser-arrowhead)"/>
+          </svg>
+
+          <div class="teaser-core" aria-hidden="true">
+            <img src="static/images/robust3r_icon.svg" alt="">
+            <strong>Robust3R</strong>
+            <small>feed-forward reconstruction</small>
+          </div>
+
+          <div class="teaser-result" aria-label="Robust3R reconstruction from the illustrated input sequence">
+            <video muted loop playsinline autoplay preload="metadata" src="robust3r_videos/dl3dv_sample2_0.mp4#t=6.4"></video>
+            <span>Coherent 3D reconstruction</span>
+          </div>
+        </div>
+        <figcaption>Each frame may carry a different, missing, or corrupted subset of modalities.</figcaption>
+      </figure>
+
     </div>
   </div>
 </section>
